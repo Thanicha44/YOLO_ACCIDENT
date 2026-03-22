@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>กล้อง CCTV เมืองพัทยา</title>
+
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-minimap/dist/Control.MiniMap.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-minimap/dist/Control.MiniMap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.14/dist/hls.min.js"></script>
+  <!-- TF.js และ COCO-SSD ถูกปิดแล้ว ใช้ YOLOv11n (best.pt) แทน -->
+</head>
+<body>
+  <header id="header" role="banner">
+    <h1>กล้อง CCTV เมืองพัทยา</h1>
+
+    <div id="controls" role="group" aria-label="แผงควบคุม">
+      <input id="searchInput" type="search" placeholder="ค้นหาชื่อกล้อง..." aria-label="ค้นหาชื่อกล้อง" />
+      <button class="btn" id="zoomOutBtn" onclick="zoomOut()" title="ซูมออกไประดับเมือง">เมืองพัทยา</button>
+      <button class="btn" onclick="window.location.href='dashboard.html'">Dashboard</button>
+
+      <!-- ปุ่ม Detection หลัก -->
+      <button class="btn" id="detectionBtn" title="เริ่ม/หยุด YOLOv11n Detection">Detection</button>
+
+      <select class="btn" id="intervalSelect" title="ช่วงเวลาในการตรวจจับ">
+        <option value="200">0.2s</option>
+        <option value="500">0.5s</option>
+        <option value="1000" selected>1s</option>
+        <option value="2000">2s</option>
+      </select>
+
+      <button class="btn" id="exportBtn" onclick="exportJSON()" title="ส่งออกรายการกล้อง">Export JSON</button>
+    </div>
+  </header>
+
+  <main id="mainContainer" role="main" aria-label="หน้าหลัก">
+    <section id="mapSection" class="panel" aria-label="แผนที่">
+      <div id="basemapSelector">
+        <label for="basemapSelect" class="sr-only"></label>
+        <select id="basemapSelect">
+          <option value="satellite">Satellite</option>
+          <option value="street">Street Map</option>
+          <option value="terrain">Terrain</option>
+          <option value="dark">Dark Mode</option>
+        </select>
+      </div>
+
+      <div id="map" role="application" aria-label="แผนที่ Leaflet"></div>
+
+      <button class="locate-button" id="locateBtn" title="หาตำแหน่งของฉัน" aria-label="หาตำแหน่งของฉัน">
+        <svg class="locate-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83 3.52 3.52 6.83 3.06 11H1v2h2.06c.46 4.17 3.77 7.48 7.94 7.94V23h2v-2.06c4.17-.46 7.48-3.77 7.94-7.94H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/>
+        </svg>
+      </button>
+
+      <div id="miniMap" aria-hidden="true"></div>
+    </section>
+
+    <aside id="rightSidebar" aria-label="ภาพสดและรายการกล้อง">
+      <section id="videoPreview" class="panel" aria-label="ภาพสด">
+        <div class="header-row">
+          <h2>CCTV LIVE</h2>
+          <div id="locationLabel" class="chip">ตำแหน่งกล้อง</div>
+          <div class="status">
+            <span id="statusBadge" class="chip muted"></span>
+          </div>
+        </div>
+
+        <div class="video-wrap">
+          <video id="videoPlayer" autoplay muted playsinline crossorigin="anonymous"></video>
+          <canvas id="overlay"></canvas>
+          <div id="alertBanner" class="alert hidden"></div>
+        </div>
+      </section>
+
+      <section id="cameraList" class="panel" aria-label="รายการกล้อง">
+        <h2>รายการกล้อง</h2>
+        <div id="cameraItems"></div>
+      </section>
+    </aside>
+  </main>
+
+  <input id="importFile" type="file" accept="application/json" hidden />
+
+  <script src="script.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
+  <script src="detection.js"></script>
+  <script src="accident.js"></script>
+</body>
+</html>
